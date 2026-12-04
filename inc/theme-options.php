@@ -40,6 +40,13 @@ acf_add_options_sub_page(array(
 ));
 
 acf_add_options_sub_page(array(
+    'page_title'  => 'Header Call Button',
+    'menu_title'  => 'Header Call Button',
+    'parent_slug' => 'theme-settings',
+    'menu_slug'   => 'theme-settings-header-call',
+));
+
+acf_add_options_sub_page(array(
     'page_title'  => 'Footer Settings',
     'menu_title'  => 'Footer',
     'parent_slug' => 'theme-settings',
@@ -60,6 +67,157 @@ acf_add_options_sub_page(array(
 if ( function_exists( 'acf_add_local_field_group' ) ) :
 
     // ─── 1. Announcement Bar ───────────────────────────────────────
+    acf_add_local_field_group( array(
+        'key'    => 'group_theme_header_call',
+        'title'  => 'Header Call Button Settings',
+        'fields' => array(
+            array(
+                'key'           => 'field_theme_enable_header_call',
+                'label'         => 'Enable Header Call Button',
+                'name'          => 'enable_header_call_button',
+                'type'          => 'true_false',
+                'ui'            => 1,
+                'default_value' => 1,
+                'instructions'  => 'Show or hide the call button in the top-right header (desktop and mobile).',
+            ),
+            array(
+                'key'               => 'field_theme_header_call_phone',
+                'label'             => 'Phone Number',
+                'name'              => 'header_call_phone',
+                'type'              => 'text',
+                'instructions'      => 'Leave empty to automatically use the Direct Helpline from Theme Settings > Footer > Contact Info.',
+                'placeholder'       => '0493 502 728',
+                'conditional_logic' => array(
+                    array(
+                        array(
+                            'field'    => 'field_theme_enable_header_call',
+                            'operator' => '==',
+                            'value'    => '1',
+                        ),
+                    ),
+                ),
+            ),
+            array(
+                'key'               => 'field_theme_header_call_label',
+                'label'             => 'Optional Label Prefix',
+                'name'              => 'header_call_label',
+                'type'              => 'text',
+                'instructions'      => 'Optional short label before the number (e.g., "Call"). Leave empty to show only the phone number.',
+                'placeholder'       => '',
+                'conditional_logic' => array(
+                    array(
+                        array(
+                            'field'    => 'field_theme_enable_header_call',
+                            'operator' => '==',
+                            'value'    => '1',
+                        ),
+                    ),
+                ),
+            ),
+            array(
+                'key'               => 'field_theme_header_call_action',
+                'label'             => 'Button Click Action',
+                'name'              => 'header_call_action',
+                'type'              => 'select',
+                'choices'           => array(
+                    'tel'      => 'Direct Phone Call (tel:)',
+                    'whatsapp' => 'WhatsApp Chat (wa.me)',
+                    'custom'   => 'Custom URL',
+                ),
+                'default_value'     => 'tel',
+                'conditional_logic' => array(
+                    array(
+                        array(
+                            'field'    => 'field_theme_enable_header_call',
+                            'operator' => '==',
+                            'value'    => '1',
+                        ),
+                    ),
+                ),
+            ),
+            array(
+                'key'               => 'field_theme_header_call_custom_url',
+                'label'             => 'Custom Button URL',
+                'name'              => 'header_call_custom_url',
+                'type'              => 'url',
+                'instructions'      => 'Used when Button Click Action is set to Custom URL.',
+                'conditional_logic' => array(
+                    array(
+                        array(
+                            'field'    => 'field_theme_enable_header_call',
+                            'operator' => '==',
+                            'value'    => '1',
+                        ),
+                        array(
+                            'field'    => 'field_theme_header_call_action',
+                            'operator' => '==',
+                            'value'    => 'custom',
+                        ),
+                    ),
+                ),
+            ),
+            array(
+                'key'               => 'field_theme_header_call_bg_color',
+                'label'             => 'Button Background Color',
+                'name'              => 'header_call_bg_color',
+                'type'              => 'color_picker',
+                'default_value'     => '#00125E',
+                'conditional_logic' => array(
+                    array(
+                        array(
+                            'field'    => 'field_theme_enable_header_call',
+                            'operator' => '==',
+                            'value'    => '1',
+                        ),
+                    ),
+                ),
+            ),
+            array(
+                'key'               => 'field_theme_header_call_text_color',
+                'label'             => 'Button Text Color',
+                'name'              => 'header_call_text_color',
+                'type'              => 'color_picker',
+                'default_value'     => '#ffffff',
+                'conditional_logic' => array(
+                    array(
+                        array(
+                            'field'    => 'field_theme_enable_header_call',
+                            'operator' => '==',
+                            'value'    => '1',
+                        ),
+                    ),
+                ),
+            ),
+            array(
+                'key'               => 'field_theme_header_call_icon_color',
+                'label'             => 'Phone Icon Color',
+                'name'              => 'header_call_icon_color',
+                'type'              => 'color_picker',
+                'default_value'     => '#FFD000',
+                'conditional_logic' => array(
+                    array(
+                        array(
+                            'field'    => 'field_theme_enable_header_call',
+                            'operator' => '==',
+                            'value'    => '1',
+                        ),
+                    ),
+                ),
+            ),
+        ),
+        'location' => array(
+            array(
+                array(
+                    'param'    => 'options_page',
+                    'operator' => '==',
+                    'value'    => 'theme-settings-header-call',
+                ),
+            ),
+        ),
+        'style'    => 'default',
+        'position' => 'normal',
+    ) );
+
     acf_add_local_field_group( array(
         'key'    => 'group_theme_announcement',
         'title'  => 'Announcement Bar Settings',

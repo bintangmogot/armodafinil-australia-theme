@@ -83,8 +83,30 @@
 <body <?php body_class('antialiased bg-white text-gray-900 overflow-x-hidden'); ?>>
     <?php wp_body_open(); ?>
     <?php
-    $header_contact_phone = armo_get_contact_phone();
-    $header_tel_url = armo_get_contact_tel_url();
+    $header_call_enabled = function_exists('get_field') ? get_field('enable_header_call_button', 'option') : true;
+    $header_call_enabled = ($header_call_enabled !== false && $header_call_enabled !== '0' && $header_call_enabled !== 0);
+
+    $header_phone_override = function_exists('get_field') ? trim((string) get_field('header_call_phone', 'option')) : '';
+    $header_contact_phone  = $header_phone_override !== '' ? $header_phone_override : armo_get_contact_phone();
+    $header_call_label     = function_exists('get_field') ? trim((string) get_field('header_call_label', 'option')) : '';
+    $header_call_action    = function_exists('get_field') ? (string) (get_field('header_call_action', 'option') ?: 'tel') : 'tel';
+    $header_call_bg        = function_exists('get_field') ? (get_field('header_call_bg_color', 'option') ?: '#00125E') : '#00125E';
+    $header_call_text      = function_exists('get_field') ? (get_field('header_call_text_color', 'option') ?: '#ffffff') : '#ffffff';
+    $header_call_icon      = function_exists('get_field') ? (get_field('header_call_icon_color', 'option') ?: '#FFD000') : '#FFD000';
+
+    $header_call_url    = '';
+    $header_call_target = '';
+    if ($header_call_action === 'whatsapp') {
+        $digits = armo_phone_digits($header_contact_phone);
+        $header_call_url = $digits ? 'https://wa.me/' . $digits : '';
+        $header_call_target = ' target="_blank" rel="noopener noreferrer"';
+    } elseif ($header_call_action === 'custom') {
+        $custom_url = function_exists('get_field') ? trim((string) get_field('header_call_custom_url', 'option')) : '';
+        $header_call_url = $custom_url !== '' ? $custom_url : armo_get_phone_tel_url($header_contact_phone);
+    } else {
+        $header_call_url = armo_get_phone_tel_url($header_contact_phone);
+    }
+    $header_call_show = $header_call_enabled && $header_contact_phone !== '' && $header_call_url !== '';
     ?>
 
     <?php
@@ -201,7 +223,7 @@
     <header id="site-header" class="<?php echo esc_attr($header_class); ?>">
         <div class="w-full px-4 sm:px-6 lg:px-[72px]">
             <div data-aos="fade-down" data-aos-delay="200"
-                class="flex items-center justify-between bg-white/55 border border-white/25 backdrop-blur-md rounded-full shadow-lg px-6 py-2.5 lg:px-12 xl:px-24 lg:py-1">
+                class="flex items-center justify-between bg-white/55 border border-white/25 backdrop-blur-md rounded-full shadow-lg px-6 py-2.5 lg:px-8 xl:px-16 lg:py-1">
 
                 <div class="flex-shrink-0">
                     <?php if (has_custom_logo()): ?>
@@ -216,7 +238,7 @@
                     <?php endif; ?>
                 </div>
 
-                <nav id="desktop-nav" class="hidden lg:flex items-center gap-1" aria-label="Primary navigation">
+                <nav id="desktop-nav" class="hidden lg:flex items-center gap-1 [&_a]:whitespace-nowrap" aria-label="Primary navigation">
                     <?php
                     wp_nav_menu(array(
                         'theme_location' => 'primary',
@@ -230,14 +252,14 @@
 
                 <div class="flex items-center gap-3 lg:gap-4">
                     <!-- Desktop Call CTA -->
-                    <?php if ($header_contact_phone && $header_tel_url): ?>
-                    <a href="<?php echo esc_attr($header_tel_url); ?>" class="hidden lg:inline-flex items-center gap-2.5 bg-primary text-white hover:bg-primary-light transition-colors px-4 py-2 rounded-full shadow-sm no-underline shrink-0 whitespace-nowrap" aria-label="Call <?php echo esc_attr($header_contact_phone); ?>">
+                    <?php if ($header_call_show): ?>
+                    <a href="<?php echo esc_attr($header_call_url); ?>"<?php echo $header_call_target; ?> class="hidden lg:inline-flex items-center gap-2.5 hover:opacity-90 transition-opacity px-4 py-2 rounded-full shadow-sm no-underline shrink-0 whitespace-nowrap" style="background-color: <?php echo esc_attr($header_call_bg); ?>; color: <?php echo esc_attr($header_call_text); ?>;" aria-label="Call <?php echo esc_attr($header_contact_phone); ?>">
                         <span class="w-6 h-6 rounded-full bg-white/15 flex items-center justify-center flex-shrink-0">
-                            <svg class="w-3.5 h-3.5 text-accent" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                            <svg class="w-3.5 h-3.5" style="color: <?php echo esc_attr($header_call_icon); ?>;" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                                 <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
                             </svg>
                         </span>
-                        <span class="text-sm font-bold leading-none tracking-tight text-white"><?php echo esc_html($header_contact_phone); ?></span>
+                        <span class="text-sm font-bold leading-none tracking-tight" style="color: <?php echo esc_attr($header_call_text); ?>;"><?php echo esc_html($header_call_label !== '' ? $header_call_label . ' ' . $header_contact_phone : $header_contact_phone); ?></span>
                     </a>
                     <?php endif; ?>
 
@@ -281,12 +303,12 @@
                     </button>
 
                     <!-- Mobile Call CTA -->
-                    <?php if ($header_contact_phone && $header_tel_url): ?>
-                    <a href="<?php echo esc_attr($header_tel_url); ?>" class="lg:hidden inline-flex items-center gap-1.5 bg-primary text-white hover:bg-primary-light transition-colors px-3 py-1.5 rounded-full shadow-sm text-xs font-bold whitespace-nowrap no-underline shrink-0" aria-label="Call <?php echo esc_attr($header_contact_phone); ?>">
-                        <svg class="w-3.5 h-3.5 text-accent flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                    <?php if ($header_call_show): ?>
+                    <a href="<?php echo esc_attr($header_call_url); ?>"<?php echo $header_call_target; ?> class="lg:hidden inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity px-3 py-1.5 rounded-full shadow-sm text-xs font-bold whitespace-nowrap no-underline shrink-0" style="background-color: <?php echo esc_attr($header_call_bg); ?>; color: <?php echo esc_attr($header_call_text); ?>;" aria-label="Call <?php echo esc_attr($header_contact_phone); ?>">
+                        <svg class="w-3.5 h-3.5 flex-shrink-0" style="color: <?php echo esc_attr($header_call_icon); ?>;" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                             <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
                         </svg>
-                        <span><?php echo esc_html($header_contact_phone); ?></span>
+                        <span style="color: <?php echo esc_attr($header_call_text); ?>;"><?php echo esc_html($header_contact_phone); ?></span>
                     </a>
                     <?php endif; ?>
                 </div>
