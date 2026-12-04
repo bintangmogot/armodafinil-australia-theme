@@ -24,25 +24,31 @@ $map = get_sub_field('map');
                 </div>
             <?php endif; ?>
 
-            <?php if ($phone): ?>
-                <div>
-                    <h3 class="font-bold text-primary text-xl mb-1">Phone</h3>
-                    <a href="<?php echo esc_attr(armo_get_phone_tel_url($phone)); ?>"
-                        class="text-gray-600 text-lg hover:text-primary transition-colors font-medium flex items-center gap-2">
-                        <?php echo esc_html($phone); ?>
-                    </a>
-                </div>
-            <?php endif; ?>
+            <?php
+            $phone_row_html = '';
+            if ($phone) {
+                $phone_row_html = '<p><strong>Phone</strong>: <a href="' . esc_attr(armo_get_phone_tel_url($phone)) . '" class="hover:text-primary transition-colors">' . esc_html($phone) . '</a></p>';
+            }
 
-            <?php if ($address): ?>
-                <?php
+            if ($address):
                 $address_html = armo_content($address);
-                // Remove any legacy hardcoded "Phone: ..." line inside the Address WYSIWYG so the single Theme Settings Direct Helpline above is the sole source of truth.
-                $address_html = preg_replace('/<p[^>]*>\s*(?:<(?:strong|b)[^>]*>)?\s*Phone\s*:?\s*(?:<\/(?:strong|b)>)?\s*:?[^<]*(?:<a[^>]*>[^<]*<\/a>)?\s*<\/p>/i', '', $address_html);
+                $phone_pattern = '/<p[^>]*>\s*(?:<(?:strong|b)[^>]*>)?\s*Phone\s*:?\s*(?:<\/(?:strong|b)>)?\s*:?[^<]*(?:<a[^>]*>[^<]*<\/a>)?\s*<\/p>/i';
+                if (preg_match($phone_pattern, $address_html)) {
+                    $address_html = preg_replace($phone_pattern, $phone_row_html, $address_html, 1);
+                } elseif ($phone_row_html !== '') {
+                    if (preg_match('/<\/p>/i', $address_html)) {
+                        $address_html = preg_replace('/<\/p>/i', '</p>' . "\n" . $phone_row_html, $address_html, 1);
+                    } else {
+                        $address_html = $phone_row_html . "\n" . $address_html;
+                    }
+                }
                 ?>
                 <div>
-                    
                     <div class="text-gray-600 text-lg leading-relaxed"><?php echo $address_html; ?></div>
+                </div>
+            <?php elseif ($phone_row_html !== ''): ?>
+                <div class="text-gray-600 text-lg leading-relaxed">
+                    <?php echo $phone_row_html; ?>
                 </div>
             <?php endif; ?>
 
