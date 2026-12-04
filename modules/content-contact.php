@@ -35,9 +35,14 @@ $map = get_sub_field('map');
             <?php endif; ?>
 
             <?php if ($address): ?>
+                <?php
+                $address_html = armo_content($address);
+                // Remove any legacy hardcoded "Phone: ..." line inside the Address WYSIWYG so the single Theme Settings Direct Helpline above is the sole source of truth.
+                $address_html = preg_replace('/<p[^>]*>\s*(?:<(?:strong|b)[^>]*>)?\s*Phone\s*:?\s*(?:<\/(?:strong|b)>)?\s*:?[^<]*(?:<a[^>]*>[^<]*<\/a>)?\s*<\/p>/i', '', $address_html);
+                ?>
                 <div>
                     
-                    <div class="text-gray-600 text-lg leading-relaxed"><?php echo armo_content($address); ?></div>
+                    <div class="text-gray-600 text-lg leading-relaxed"><?php echo $address_html; ?></div>
                 </div>
             <?php endif; ?>
 

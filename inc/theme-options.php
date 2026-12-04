@@ -266,6 +266,7 @@ if ( function_exists( 'acf_add_local_field_group' ) ) :
                 'name'          => 'footer_direct_helpline',
                 'type'          => 'text',
                 'instructions'  => 'Phone number shown in the header, footer, contact page and product pages. Leave empty to hide the phone everywhere.',
+                'default_value' => '0493 502 728',
             ),
             array(
                 'key'           => 'field_footer_email',
