@@ -286,3 +286,17 @@ function armo_hide_checkout_coupon_css_override() {
         </style>';
     }
 }
+
+/**
+ * Force the Side Cart WooCommerce checkout button text to "Proceed to Checkout"
+ * without the appended cart total or hyphen separator.
+ */
+add_filter('xoo_wsc_footer_buttons_args', 'armo_side_cart_checkout_button_label', 99);
+function armo_side_cart_checkout_button_label($args) {
+    if (is_array($args) && isset($args['buttons']['checkout']) && is_array($args['buttons']['checkout'])) {
+        $args['buttons']['checkout']['label'] = esc_html__('Proceed to Checkout', 'armodafinil-australia');
+    }
+
+    return $args;
+}
+
