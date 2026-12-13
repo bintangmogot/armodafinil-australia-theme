@@ -57,10 +57,5 @@ $wrapper_classes   = apply_filters(
 		do_action( 'woocommerce_product_thumbnails' );
 		?>
 	</div>
-	<?php if(get_field('text_under_product_image')):?>
-	<div class='product-statement mt-4 p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg text-[13px] md:text-sm text-gray-700 italic text-center shadow-sm leading-relaxed'>
-		<?php the_field('text_under_product_image')?>
-	</div>
-	<?php endif ?>
 	<?php //woocommerce_template_single_meta()?>
 </div>
