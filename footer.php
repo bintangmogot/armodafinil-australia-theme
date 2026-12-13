@@ -60,6 +60,97 @@ $footer_copyright = str_replace(
 
 $payment_images  = get_field( 'footer_payment_images', 'option' );
 $shipping_images = get_field( 'footer_shipping_images', 'option' );
+
+// Build footer link columns dynamically; hide any column whose ACF content and WP Menu are both empty.
+$footer_menu_slots = array(
+    array(
+        'heading_field'   => 'footer_menu_1_heading',
+        'default_heading' => 'Category',
+        'acf_field'       => 'footer_menu',
+        'theme_location'  => 'footer',
+        'append_sitemap'  => false,
+    ),
+    array(
+        'heading_field'   => 'footer_menu_2_heading',
+        'default_heading' => 'Quick Links',
+        'acf_field'       => 'footer_menu_2',
+        'theme_location'  => 'footer-quick',
+        'append_sitemap'  => true,
+    ),
+    array(
+        'heading_field'   => 'footer_menu_3_heading',
+        'default_heading' => 'Important Links',
+        'acf_field'       => 'footer_menu_3',
+        'theme_location'  => 'footer-important',
+        'append_sitemap'  => false,
+    ),
+);
+
+$visible_footer_columns = array();
+
+foreach ( $footer_menu_slots as $slot ) {
+    $menu_content_html = '';
+    $acf_menu_value    = get_field( $slot['acf_field'], 'option' );
+
+    if ( is_string( $acf_menu_value ) ) {
+        $acf_plain_text = trim(
+            preg_replace(
+                '/\x{00A0}+/u',
+                ' ',
+                html_entity_decode( wp_strip_all_tags( $acf_menu_value ), ENT_QUOTES, 'UTF-8' )
+            )
+        );
+        if ( '' !== $acf_plain_text ) {
+            $menu_content_html = $acf_menu_value;
+        }
+    }
+
+    if ( '' === $menu_content_html && has_nav_menu( $slot['theme_location'] ) ) {
+        $nav_menu_html = wp_nav_menu( array(
+            'theme_location' => $slot['theme_location'],
+            'menu_class'     => 'footer-links',
+            'container'      => false,
+            'fallback_cb'    => false,
+            'echo'           => false,
+        ) );
+
+        // Only count the WP Menu as non-empty when it actually contains at least one <li> item.
+        if ( is_string( $nav_menu_html ) && preg_match( '/<li\b/i', $nav_menu_html ) ) {
+            $menu_content_html = $nav_menu_html;
+        }
+    }
+
+    if ( '' === $menu_content_html ) {
+        continue;
+    }
+
+    $heading = get_field( $slot['heading_field'], 'option' );
+    $heading = ( false === $heading ) ? $slot['default_heading'] : trim( (string) $heading );
+
+    $visible_footer_columns[] = array(
+        'heading'        => $heading,
+        'content_html'   => $menu_content_html,
+        'append_sitemap' => ! empty( $slot['append_sitemap'] ),
+    );
+}
+
+// Explicit static Tailwind class maps so Tailwind v3 JIT compiles every responsive column variant.
+$footer_grid_classes_map = array(
+    0 => 'md:grid-cols-1 lg:grid-cols-2',
+    1 => 'md:grid-cols-2 lg:grid-cols-3',
+    2 => 'md:grid-cols-2 lg:grid-cols-4',
+    3 => 'md:grid-cols-2 lg:grid-cols-5',
+);
+$footer_column_count     = count( $visible_footer_columns );
+$footer_top_grid_classes = isset( $footer_grid_classes_map[ $footer_column_count ] )
+    ? $footer_grid_classes_map[ $footer_column_count ]
+    : 'md:grid-cols-2 lg:grid-cols-5';
+
+$footer_order_classes = array(
+    'order-2 lg:order-2',
+    'order-3 lg:order-3',
+    'order-4 lg:order-4',
+);
 ?>
 
     </main>
@@ -68,8 +159,8 @@ $shipping_images = get_field( 'footer_shipping_images', 'option' );
 
         <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 pt-12 lg:pt-16 pb-6">
 
-            <!-- Top Row: Logo/Description + 2 Link Columns -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10 pb-10 border-b border-primary-dark/10" data-aos="fade-up">
+            <!-- Top Row: Logo/Description + Dynamic Link Columns -->
+            <div class="grid grid-cols-1 <?php echo esc_attr( $footer_top_grid_classes ); ?> gap-8 lg:gap-10 pb-10 border-b border-primary-dark/10" data-aos="fade-up">
 
                 <!-- Brand -->
                 <div class="order-1 lg:col-span-2 lg:pr-8">
@@ -134,60 +225,26 @@ $shipping_images = get_field( 'footer_shipping_images', 'option' );
                     </div>
                 </div>
 
-                <!-- Quick Links -->
-                <div class="order-2 lg:order-2">
+                <?php foreach ( $visible_footer_columns as $column_index => $footer_column ) : ?>
                     <?php
-                    $footer_menu_2_heading = get_field( 'footer_menu_2_heading', 'option' );
-                    $footer_menu_2_heading = ( false === $footer_menu_2_heading ) ? 'Quick Links' : trim( (string) $footer_menu_2_heading );
-                    if ( '' !== $footer_menu_2_heading ) :
+                    $order_class = isset( $footer_order_classes[ $column_index ] )
+                        ? $footer_order_classes[ $column_index ]
+                        : '';
                     ?>
-                        <h3 class="text-lg font-bold text-primary-dark mb-4"><?php echo esc_html( $footer_menu_2_heading ); ?></h3>
-                    <?php endif; ?>
-                    <div class="footer-menu-wrapper">
-                        <?php 
-                        $menu_2_acf = get_field('footer_menu_2', 'option');
-                        if ( $menu_2_acf ) {
-                            echo $menu_2_acf;
-                        } else {
-                            wp_nav_menu( array(
-                                'theme_location' => 'footer-quick',
-                                'menu_class'     => 'footer-links',
-                                'container'      => false,
-                                'fallback_cb'    => false,
-                            ) );
-                        }
-                        ?>
-                        <ul class="footer-links mt-1">
-                            <li><a href="<?php echo esc_url( home_url( '/sitemap_index.xml' ) ); ?>">Site Map</a></li>
-                        </ul>
+                    <div class="<?php echo esc_attr( $order_class ); ?>">
+                        <?php if ( '' !== $footer_column['heading'] ) : ?>
+                            <h3 class="text-lg font-bold text-primary-dark mb-4"><?php echo esc_html( $footer_column['heading'] ); ?></h3>
+                        <?php endif; ?>
+                        <div class="footer-menu-wrapper">
+                            <?php echo $footer_column['content_html']; ?>
+                            <?php if ( ! empty( $footer_column['append_sitemap'] ) ) : ?>
+                                <ul class="footer-links mt-1">
+                                    <li><a href="<?php echo esc_url( home_url( '/sitemap_index.xml' ) ); ?>">Site Map</a></li>
+                                </ul>
+                            <?php endif; ?>
+                        </div>
                     </div>
-                </div>
-
-                <!-- Important Links -->
-                <div class="order-3 lg:order-3">
-                    <?php
-                    $footer_menu_3_heading = get_field( 'footer_menu_3_heading', 'option' );
-                    $footer_menu_3_heading = ( false === $footer_menu_3_heading ) ? 'Important Links' : trim( (string) $footer_menu_3_heading );
-                    if ( '' !== $footer_menu_3_heading ) :
-                    ?>
-                        <h3 class="text-lg font-bold text-primary-dark mb-4"><?php echo esc_html( $footer_menu_3_heading ); ?></h3>
-                    <?php endif; ?>
-                    <div class="footer-menu-wrapper">
-                        <?php 
-                        $menu_3_acf = get_field('footer_menu_3', 'option');
-                        if ( $menu_3_acf ) {
-                            echo $menu_3_acf;
-                        } else {
-                            wp_nav_menu( array(
-                                'theme_location' => 'footer-important',
-                                'menu_class'     => 'footer-links',
-                                'container'      => false,
-                                'fallback_cb'    => false,
-                            ) );
-                        }
-                        ?>
-                    </div>
-                </div>
+                <?php endforeach; ?>
 
             </div>
 
