@@ -68,8 +68,8 @@ $shipping_images = get_field( 'footer_shipping_images', 'option' );
 
         <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 pt-12 lg:pt-16 pb-6">
 
-            <!-- Top Row: Logo/Description + 3 Link Columns -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-10 pb-10 border-b border-primary-dark/10" data-aos="fade-up">
+            <!-- Top Row: Logo/Description + 2 Link Columns -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10 pb-10 border-b border-primary-dark/10" data-aos="fade-up">
 
                 <!-- Brand -->
                 <div class="order-1 lg:col-span-2 lg:pr-8">
@@ -134,29 +134,15 @@ $shipping_images = get_field( 'footer_shipping_images', 'option' );
                     </div>
                 </div>
 
-                <!-- Category -->
-                <div class="order-2 lg:order-2">
-                    <h3 class="text-lg font-bold text-primary-dark mb-4"><?php echo esc_html( get_field('footer_menu_1_heading', 'option') ?: 'Category' ); ?></h3>
-                    <div class="footer-menu-wrapper">
-                        <?php 
-                        $menu_1_acf = get_field('footer_menu', 'option');
-                        if ( $menu_1_acf ) {
-                            echo $menu_1_acf;
-                        } else {
-                            wp_nav_menu( array(
-                                'theme_location' => 'footer',
-                                'menu_class'     => 'footer-links',
-                                'container'      => false,
-                                'fallback_cb'    => false,
-                            ) );
-                        }
-                        ?>
-                    </div>
-                </div>
-
                 <!-- Quick Links -->
-                <div class="order-3 lg:order-3">
-                    <h3 class="text-lg font-bold text-primary-dark mb-4"><?php echo esc_html( get_field('footer_menu_2_heading', 'option') ?: 'Quick Links' ); ?></h3>
+                <div class="order-2 lg:order-2">
+                    <?php
+                    $footer_menu_2_heading = get_field( 'footer_menu_2_heading', 'option' );
+                    $footer_menu_2_heading = ( false === $footer_menu_2_heading ) ? 'Quick Links' : trim( (string) $footer_menu_2_heading );
+                    if ( '' !== $footer_menu_2_heading ) :
+                    ?>
+                        <h3 class="text-lg font-bold text-primary-dark mb-4"><?php echo esc_html( $footer_menu_2_heading ); ?></h3>
+                    <?php endif; ?>
                     <div class="footer-menu-wrapper">
                         <?php 
                         $menu_2_acf = get_field('footer_menu_2', 'option');
@@ -178,8 +164,14 @@ $shipping_images = get_field( 'footer_shipping_images', 'option' );
                 </div>
 
                 <!-- Important Links -->
-                <div class="order-4 lg:order-4">
-                    <h3 class="text-lg font-bold text-primary-dark mb-4"><?php echo esc_html( get_field('footer_menu_3_heading', 'option') ?: 'Important Links' ); ?></h3>
+                <div class="order-3 lg:order-3">
+                    <?php
+                    $footer_menu_3_heading = get_field( 'footer_menu_3_heading', 'option' );
+                    $footer_menu_3_heading = ( false === $footer_menu_3_heading ) ? 'Important Links' : trim( (string) $footer_menu_3_heading );
+                    if ( '' !== $footer_menu_3_heading ) :
+                    ?>
+                        <h3 class="text-lg font-bold text-primary-dark mb-4"><?php echo esc_html( $footer_menu_3_heading ); ?></h3>
+                    <?php endif; ?>
                     <div class="footer-menu-wrapper">
                         <?php 
                         $menu_3_acf = get_field('footer_menu_3', 'option');

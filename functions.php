@@ -1752,3 +1752,9 @@ function armo_custom_social_meta_tags()
         echo "<!-- End Custom Social Meta Tags -->\n\n";
     }
 }
+
+/**
+ * Hide the removed "Text Under Product Image" ACF field in WP Admin so editors
+ * are not confused by an unused input box.
+ */
+add_filter('acf/prepare_field/name=text_under_product_image', '__return_false');
