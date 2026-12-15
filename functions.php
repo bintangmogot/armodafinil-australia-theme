@@ -531,10 +531,11 @@ add_action('admin_init', function () {
             'name' => 'selected_posts',
             'type' => 'relationship',
             'post_type' => array('post'),
+            'post_status' => array('publish'),
             'filters' => array('search'),
             'elements' => array('featured_image'),
             'return_format' => 'id',
-            'instructions' => 'Pick specific blog posts to display in this order. Leave empty to show the latest 3 featured/recent posts automatically.',
+            'instructions' => 'Pick specific published blog posts to display in this order (if fewer than 3 published posts are selected, remaining slots automatically fill with the latest published posts). Leave empty to show the latest 3 posts automatically.',
             'parent' => $parent_id,
             'parent_layout' => $blog_layout_key,
             'menu_order' => 10,
@@ -549,6 +550,21 @@ add_action('admin_init', function () {
 
     update_option('armo_rev_blog_pickers_v1', '1');
 }, 30);
+
+/**
+ * Restrict the Featured Blog relationship picker to published posts so editors
+ * cannot accidentally pick draft/scheduled posts that disappear on the frontend.
+ */
+add_filter('acf/load_field/key=field_featured_blog_selected_posts', function ($field) {
+    $field['post_status']  = array('publish');
+    $field['instructions'] = 'Pick specific published blog posts to display in this order (if fewer than 3 published posts are selected, remaining slots automatically fill with the latest published posts). Leave empty to show the latest 3 posts automatically.';
+    return $field;
+});
+
+add_filter('acf/fields/relationship/query/key=field_featured_blog_selected_posts', function ($args) {
+    $args['post_status'] = array('publish');
+    return $args;
+});
 
 /**
  * Dynamically register the Review Page layout inside the ACF Modules flexible content field.
