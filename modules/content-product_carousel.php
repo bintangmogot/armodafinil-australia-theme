@@ -20,6 +20,9 @@ $products = ($products && is_array($products)) ? array_slice($products, 0, 4) : 
                 <?php
                 foreach ($products as $product):
                     $post_id = is_object($product) ? $product->ID : $product;
+                    if (get_post_status($post_id) !== 'publish') {
+                        continue;
+                    }
                     $wc_product = wc_get_product($post_id);
 
                     if ($wc_product):

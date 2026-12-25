@@ -1774,3 +1774,21 @@ function armo_custom_social_meta_tags()
  * are not confused by an unused input box.
  */
 add_filter('acf/prepare_field/name=text_under_product_image', '__return_false');
+
+/**
+ * Automatically hide nav menu items pointing to unpublished (Draft/Pending/Trashed)
+ * posts or WooCommerce products on the frontend so retired/301'd products never leak into menus.
+ */
+add_filter('wp_nav_menu_objects', function ($items) {
+    if (is_admin() || empty($items) || !is_array($items)) {
+        return $items;
+    }
+    foreach ($items as $key => $item) {
+        if (isset($item->type) && $item->type === 'post_type' && !empty($item->object_id)) {
+            if (get_post_status((int) $item->object_id) !== 'publish') {
+                unset($items[$key]);
+            }
+        }
+    }
+    return $items;
+}, 20);

@@ -31,7 +31,7 @@ $products = get_sub_field('feature_product');
                 $post_id = is_object($prod) ? $prod->ID : $prod;
                 $post_object = get_post($post_id);
                 
-                if (!$post_object || $post_object->post_type !== 'product') continue;
+                if (!$post_object || $post_object->post_type !== 'product' || $post_object->post_status !== 'publish') continue;
 
                 global $post, $product;
                 $post = $post_object;
