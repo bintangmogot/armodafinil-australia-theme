@@ -194,166 +194,33 @@ function armo_get_product_menu_image( $title, $url = '', $object_id = 0 ) {
 }
 
 /**
- * Automatically populate child product items under the top-level Shop menu item
- * whenever it has no manual submenu items (so the Waklert-style 2-column mega-dropdown
- * works immediately on both local and live without manual menu duplication).
- * Runs at priority 25 (after the Draft-product exclusion filter at priority 20).
+ * Strict WP-Menu-only control: if a parent menu item has zero remaining published
+ * child items (e.g., none assigned in Appearance > Menus or all children are Draft),
+ * strip 'menu-item-has-children' so no chevron or empty mega-menu renders.
  */
-add_filter( 'wp_nav_menu_objects', function ( $items, $args ) {
+add_filter( 'wp_nav_menu_objects', function ( $items ) {
 	if ( is_admin() || empty( $items ) || ! is_array( $items ) ) {
 		return $items;
 	}
 
-	$location = isset( $args->theme_location ) ? (string) $args->theme_location : '';
-	if ( 'primary' !== $location && 'mobile' !== $location ) {
-		return $items;
-	}
-
-	// Find the top-level Shop menu item
-	$shop_key  = null;
-	$shop_item = null;
-	foreach ( $items as $key => $item ) {
-		if ( ! empty( $item->menu_item_parent ) && (int) $item->menu_item_parent !== 0 ) {
-			continue;
-		}
-		$url   = isset( $item->url ) ? (string) $item->url : '';
-		$title = isset( $item->title ) ? (string) $item->title : '';
-		if ( false !== stripos( $url, '/shop' ) || false !== stripos( $title, 'shop' ) ) {
-			$shop_key  = $key;
-			$shop_item = $item;
-			break;
-		}
-	}
-
-	if ( ! $shop_item ) {
-		return $items;
-	}
-
-	// If this Shop item already has published children in WP Menus, keep them as-is
-	$shop_id = (int) $shop_item->ID;
+	$parents_with_children = array();
 	foreach ( $items as $item ) {
-		if ( isset( $item->menu_item_parent ) && (int) $item->menu_item_parent === $shop_id ) {
-			if ( ! is_array( $shop_item->classes ) ) {
-				$shop_item->classes = array();
-			}
-			if ( ! in_array( 'menu-item-has-children', $shop_item->classes, true ) ) {
-				$shop_item->classes[] = 'menu-item-has-children';
-			}
-			return $items;
+		if ( ! empty( $item->menu_item_parent ) && (int) $item->menu_item_parent > 0 ) {
+			$parents_with_children[ (int) $item->menu_item_parent ] = true;
 		}
 	}
 
-	// Collect published product IDs in curated order:
-	// 1. Prefer published product children already curated in the 'mobile' menu (exact order Steve chose)
-	$product_ids = array();
-	$locations   = get_nav_menu_locations();
-	if ( 'primary' === $location && ! empty( $locations['mobile'] ) ) {
-		$mobile_items = wp_get_nav_menu_items( (int) $locations['mobile'] );
-		if ( is_array( $mobile_items ) ) {
-			foreach ( $mobile_items as $m_item ) {
-				if (
-					isset( $m_item->type, $m_item->object, $m_item->object_id )
-					&& 'post_type' === $m_item->type
-					&& 'product' === $m_item->object
-					&& 'publish' === get_post_status( (int) $m_item->object_id )
-				) {
-					$pid = (int) $m_item->object_id;
-					if ( ! in_array( $pid, $product_ids, true ) ) {
-						$product_ids[] = $pid;
-					}
-				}
+	foreach ( $items as $item ) {
+		if ( ! empty( $item->classes ) && is_array( $item->classes ) ) {
+			$has_kids = isset( $parents_with_children[ (int) $item->ID ] );
+			if ( ! $has_kids ) {
+				$item->classes = array_values( array_diff( $item->classes, array( 'menu-item-has-children' ) ) );
 			}
 		}
 	}
 
-	// 2. Fallback: query all published WooCommerce products
-	if ( empty( $product_ids ) ) {
-		$product_ids = get_posts( array(
-			'post_type'      => 'product',
-			'post_status'    => 'publish',
-			'posts_per_page' => 12,
-			'orderby'        => 'menu_order title',
-			'order'          => 'ASC',
-			'fields'         => 'ids',
-			'no_found_rows'  => true,
-		) );
-	}
-
-	if ( empty( $product_ids ) ) {
-		return $items;
-	}
-
-	if ( ! is_array( $shop_item->classes ) ) {
-		$shop_item->classes = array();
-	}
-	if ( ! in_array( 'menu-item-has-children', $shop_item->classes, true ) ) {
-		$shop_item->classes[] = 'menu-item-has-children';
-	}
-
-	$current_queried_id = get_queried_object_id();
-	$synthetic_children = array();
-	$order_base         = 10000;
-
-	foreach ( $product_ids as $idx => $pid ) {
-		$pid = (int) $pid;
-		if ( 'publish' !== get_post_status( $pid ) ) {
-			continue;
-		}
-		$p_title = get_the_title( $pid );
-		$p_url   = get_permalink( $pid );
-		if ( ! $p_url ) {
-			continue;
-		}
-
-		$child                   = new WP_Post( new stdClass() );
-		$child->ID               = 900000 + $idx;
-		$child->db_id            = $child->ID;
-		$child->post_type        = 'nav_menu_item';
-		$child->post_status      = 'publish';
-		$child->menu_item_parent = (string) $shop_id;
-		$child->object_id        = (string) $pid;
-		$child->object           = 'product';
-		$child->type             = 'post_type';
-		$child->type_label       = 'Product';
-		$child->title            = $p_title;
-		$child->url              = $p_url;
-		$child->target           = '';
-		$child->attr_title       = '';
-		$child->description      = '';
-		$child->xfn              = '';
-		$child->menu_order       = $order_base + $idx;
-		$child->current          = ( $current_queried_id === $pid );
-		$child->current_item_ancestor = false;
-		$child->current_item_parent   = false;
-		$child->classes          = array(
-			'menu-item',
-			'menu-item-type-post_type',
-			'menu-item-object-product',
-		);
-		if ( $child->current ) {
-			$child->classes[] = 'current-menu-item';
-		}
-
-		$synthetic_children[] = $child;
-	}
-
-	if ( empty( $synthetic_children ) ) {
-		return $items;
-	}
-
-	// Rebuild items list inserting the child products directly after the Shop parent
-	$rebuilt = array();
-	foreach ( $items as $key => $item ) {
-		$rebuilt[] = $item;
-		if ( $key === $shop_key ) {
-			foreach ( $synthetic_children as $child ) {
-				$rebuilt[] = $child;
-			}
-		}
-	}
-
-	return $rebuilt;
-}, 25, 2 );
+	return $items;
+}, 25 );
 
 /**
  * Desktop Navigation Walker (Waklert-style pills + 2-column rich product card mega-dropdown)
