@@ -21,6 +21,8 @@
         #desktop-nav li.menu-item-cart,
         #mobile-menu .xoo-wsc-cart-trigger,
         #mobile-menu li.menu-item-cart,
+        #mobile-menu-drawer .xoo-wsc-cart-trigger,
+        #mobile-menu-drawer li.menu-item-cart,
         .menu-item-cart { 
             display: none !important; 
         }
@@ -186,149 +188,143 @@
     </div>
     <?php endif; ?>
 
-    <?php
-    // Automatically position the absolute header relative to the flow of the bars above it
-    $header_absolute_class = 'absolute top-auto mt-2 left-0 right-0 z-40';
-    $header_class = is_front_page() ? $header_absolute_class : 'bg-primary-light py-2 lg:py-4 relative z-40';
-    ?>
-    <!-- Mobile Top Bar (Cart) - Hidden on Desktop -->
-    <div class="hidden bg-primary-light w-full px-10 sm:px-12 py-3 justify-between items-center relative z-50 lg:hidden" data-aos="fade-down" data-aos-delay="150">
-        <div></div>
-        <?php if (class_exists('WooCommerce')): ?>
-            <div class="flex items-center">
-                <?php 
-                if (shortcode_exists('xoo_wsc_cart')) {
-                    echo do_shortcode('[xoo_wsc_cart]');
-                } else {
-                    ?>
-                    <a href="#" class="xoo-wsc-cart-trigger text-white hover:text-gray-200 transition-colors relative flex items-center" aria-label="Cart">
-                        <svg class="w-8 h-8 lg:w-10 lg:h-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
-                        </svg>
-                        <?php $count = WC()->cart->get_cart_contents_count();
-                        if ($count > 0): ?>
-                            <span class="xoo-wsc-items-count absolute -top-1 -right-2 bg-red-600 text-white text-[11px] w-5 h-5 rounded-full flex items-center justify-center font-bold"><?php echo $count; ?></span>
-                        <?php endif; ?>
-                    </a>
-                    <?php
-                }
-                ?>
-            </div>
-        <?php else: ?>
-            <div></div>
-        <?php endif; ?>
-    </div>
+    <!-- Sticky Header (Waklert-style navbar & mega-dropdown in Armodafinil Australia brand palette) -->
+    <header id="site-header" class="sticky top-0 z-50 w-full border-b-2 border-solid border-[#b9cee8]/80 bg-white/95 backdrop-blur-md shadow-sm transition-all">
+        <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative flex h-[68px] sm:h-[74px] items-center justify-between gap-3">
 
-    <!-- Tailwind scanner hook: bg-primary-light py-2 lg:py-4 relative z-40 -->
-    <header id="site-header" class="<?php echo esc_attr($header_class); ?>">
-        <div class="w-full px-4 sm:px-6 lg:px-[72px]">
-            <div data-aos="fade-down" data-aos-delay="200"
-                class="flex items-center justify-between bg-white/55 border border-white/25 backdrop-blur-md rounded-full shadow-lg px-6 py-2.5 lg:px-8 xl:px-16 lg:py-1">
+            <!-- Left: Mobile Menu Toggle + Logo -->
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <button type="button" id="mobile-menu-open" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu-drawer" class="lg:hidden inline-flex items-center justify-center rounded-xl p-2 text-[#00125E] bg-[#EAF2FF] border-2 border-solid border-[#b9cee8] hover:bg-[#E1EDFF] hover:border-[#00125E] transition-all shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
 
-                <div class="flex-shrink-0">
+                <div class="flex-shrink-0 transition-transform duration-200 hover:scale-[1.02]">
                     <?php if (has_custom_logo()): ?>
-                        <div class="[&_img]:h-14 [&_img]:w-auto lg:[&_img]:h-18">
+                        <div class="[&_img]:h-10 sm:[&_img]:h-12 lg:[&_img]:h-14 [&_img]:w-auto [&_img]:max-w-[165px] sm:[&_img]:max-w-[220px] [&_img]:object-contain">
                             <?php the_custom_logo(); ?>
                         </div>
                     <?php else: ?>
                         <a href="<?php echo esc_url(home_url('/')); ?>"
-                            class="text-lg lg:text-xl font-bold text-primary-dark no-underline hover:text-primary-dark/80">
+                            class="text-base sm:text-lg lg:text-xl font-extrabold text-[#00125E] no-underline hover:text-[#073980] whitespace-nowrap">
                             <?php bloginfo('name'); ?>
                         </a>
                     <?php endif; ?>
                 </div>
-
-                <nav id="desktop-nav" class="hidden lg:flex items-center gap-1 [&_a]:whitespace-nowrap" aria-label="Primary navigation">
-                    <?php
-                    wp_nav_menu(array(
-                        'theme_location' => 'primary',
-                        'container' => false,
-                        'menu_class' => 'flex items-center gap-1',
-                        'fallback_cb' => false,
-                        'depth' => 2,
-                    ));
-                    ?>
-                </nav>
-
-                <div class="flex items-center gap-3 lg:gap-4">
-                    <!-- Desktop Call CTA -->
-                    <?php if ($header_call_show): ?>
-                    <a href="<?php echo esc_attr($header_call_url); ?>"<?php echo $header_call_target; ?> class="hidden lg:inline-flex items-center gap-2.5 hover:opacity-90 transition-opacity px-4 py-2 rounded-full shadow-sm no-underline shrink-0 whitespace-nowrap" style="background-color: <?php echo esc_attr($header_call_bg); ?>; color: <?php echo esc_attr($header_call_text); ?>;" aria-label="Call <?php echo esc_attr($header_contact_phone); ?>">
-                        <span class="w-6 h-6 rounded-full bg-white/15 flex items-center justify-center flex-shrink-0">
-                            <svg class="w-3.5 h-3.5" style="color: <?php echo esc_attr($header_call_icon); ?>;" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
-                            </svg>
-                        </span>
-                        <span class="text-sm font-bold leading-none tracking-tight" style="color: <?php echo esc_attr($header_call_text); ?>;"><?php echo esc_html($header_call_label !== '' ? $header_call_label . ' ' . $header_contact_phone : $header_contact_phone); ?></span>
-                    </a>
-                    <?php endif; ?>
-
-                    <?php if (class_exists('WooCommerce')): ?>
-                        <!-- Side Cart Plugin Trigger -->
-                        <div class="hidden lg:flex items-center">
-                            <?php 
-                            // If the plugin provides its own shortcode, use it to get the exact matching icon with price
-                            if (shortcode_exists('xoo_wsc_cart')) {
-                                echo do_shortcode('[xoo_wsc_cart]');
-                            } else {
-                                // Fallback: custom cart icon that triggers the side cart drawer
-                                ?>
-                                <a href="#" class="xoo-wsc-cart-trigger text-red-500 hover:text-red-600 transition-colors relative flex items-center" aria-label="Cart">
-                                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
-                                    </svg>
-                                    <?php $count = WC()->cart->get_cart_contents_count();
-                                    if ($count > 0): ?>
-                                        <span class="xoo-wsc-items-count absolute -top-1 -right-2 bg-red-600 text-white text-[11px] w-5 h-5 rounded-full flex items-center justify-center font-bold"><?php echo $count; ?></span>
-                                    <?php endif; ?>
-                                </a>
-                                <?php
-                            }
-                            ?>
-                        </div>
-                    <?php endif; ?>
-
-                    <button id="mobile-menu-toggle" class="lg:hidden p-2 text-primary-dark" aria-expanded="false"
-                        aria-controls="mobile-menu" aria-label="Menu">
-                        <svg id="icon-hamburger" class="w-10 h-10" fill="none" stroke="currentColor"
-                            viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                                d="M4 6h16M4 12h16M4 18h16" />
-                        </svg>
-                        <svg id="icon-close" class="w-10 h-10 hidden" fill="none" stroke="currentColor"
-                            viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-
-                    <!-- Mobile Call CTA -->
-                    <?php if ($header_call_show): ?>
-                    <a href="<?php echo esc_attr($header_call_url); ?>"<?php echo $header_call_target; ?> class="lg:hidden inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity px-3 py-1.5 rounded-full shadow-sm text-xs font-bold whitespace-nowrap no-underline shrink-0" style="background-color: <?php echo esc_attr($header_call_bg); ?>; color: <?php echo esc_attr($header_call_text); ?>;" aria-label="Call <?php echo esc_attr($header_contact_phone); ?>">
-                        <svg class="w-3.5 h-3.5 flex-shrink-0" style="color: <?php echo esc_attr($header_call_icon); ?>;" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                            <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
-                        </svg>
-                        <span style="color: <?php echo esc_attr($header_call_text); ?>;"><?php echo esc_html($header_contact_phone); ?></span>
-                    </a>
-                    <?php endif; ?>
-                </div>
             </div>
-        </div>
 
-        <div id="mobile-menu" class="hidden lg:hidden mx-4 mt-1">
-            <div class="bg-white/90 backdrop-blur-md rounded-2xl px-4 py-2">
+            <!-- Center: Desktop Nav -->
+            <nav id="desktop-nav" class="hidden items-center gap-1 lg:flex lg:flex-1 lg:justify-center desktop-nav [&_a]:whitespace-nowrap" aria-label="Primary navigation">
                 <?php
                 wp_nav_menu(array(
-                    'theme_location' => 'mobile',
-                    'container' => false,
-                    'menu_class' => 'flex flex-col',
-                    'fallback_cb' => false,
-                    'depth' => 2,
+                    'theme_location' => 'primary',
+                    'container'      => false,
+                    'menu_class'     => 'flex items-center gap-1.5 font-semibold text-slate-700 m-0 p-0 list-none',
+                    'fallback_cb'    => false,
+                    'depth'          => 2,
+                    'walker'         => class_exists('Armo_Desktop_Nav_Walker') ? new Armo_Desktop_Nav_Walker() : '',
                 ));
                 ?>
+            </nav>
+
+            <!-- Right: Call CTA + Cart -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <?php if ($header_call_show): ?>
+                <!-- Desktop Call CTA -->
+                <a href="<?php echo esc_attr($header_call_url); ?>"<?php echo $header_call_target; ?> class="hidden lg:inline-flex items-center gap-2 hover:opacity-90 transition-all px-3.5 py-1.5 rounded-full shadow-sm no-underline shrink-0 whitespace-nowrap" style="background-color: <?php echo esc_attr($header_call_bg); ?>; color: <?php echo esc_attr($header_call_text); ?>;" aria-label="Call <?php echo esc_attr($header_contact_phone); ?>">
+                    <span class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-3.5 h-3.5" style="color: <?php echo esc_attr($header_call_icon); ?>;" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                            <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
+                        </svg>
+                    </span>
+                    <span class="text-[14px] font-extrabold leading-none tracking-tight" style="color: <?php echo esc_attr($header_call_text); ?>;"><?php echo esc_html($header_call_label !== '' ? $header_call_label . ' ' . $header_contact_phone : $header_contact_phone); ?></span>
+                </a>
+
+                <!-- Mobile Call CTA -->
+                <a href="<?php echo esc_attr($header_call_url); ?>"<?php echo $header_call_target; ?> class="lg:hidden inline-flex items-center gap-1 hover:opacity-90 transition-opacity px-2.5 py-1.5 rounded-full shadow-sm text-[11px] font-bold whitespace-nowrap no-underline shrink-0" style="background-color: <?php echo esc_attr($header_call_bg); ?>; color: <?php echo esc_attr($header_call_text); ?>;" aria-label="Call <?php echo esc_attr($header_contact_phone); ?>">
+                    <svg class="w-3.5 h-3.5 flex-shrink-0" style="color: <?php echo esc_attr($header_call_icon); ?>;" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                        <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
+                    </svg>
+                    <span style="color: <?php echo esc_attr($header_call_text); ?>;"><?php echo esc_html($header_contact_phone); ?></span>
+                </a>
+                <?php endif; ?>
+
+                <?php if (class_exists('WooCommerce')): ?>
+                    <!-- Side Cart Trigger (Desktop & Mobile) -->
+                    <div class="flex items-center shrink-0">
+                        <?php 
+                        if (shortcode_exists('xoo_wsc_cart')) {
+                            echo do_shortcode('[xoo_wsc_cart]');
+                        } else {
+                            ?>
+                            <a href="#" class="xoo-wsc-cart-trigger text-[#00125E] hover:text-[#073980] transition-colors relative flex items-center p-1.5" aria-label="Cart">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
+                                </svg>
+                                <?php $count = WC()->cart->get_cart_contents_count();
+                                if ($count > 0): ?>
+                                    <span class="xoo-wsc-items-count absolute -top-1 -right-1 bg-red-600 text-white text-[11px] w-5 h-5 rounded-full flex items-center justify-center font-bold"><?php echo $count; ?></span>
+                                <?php endif; ?>
+                            </a>
+                            <?php
+                        }
+                        ?>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
     </header>
+
+    <!-- Mobile Nav Overlay (Outside <header> to avoid backdrop-blur containing-block clipping) -->
+    <div id="mobile-menu-overlay" class="fixed inset-0 z-[99998] hidden bg-slate-900/60 backdrop-blur-sm lg:hidden transition-opacity" aria-hidden="true"></div>
+
+    <!-- Mobile Nav Drawer (Waklert-style left slide-out drawer) -->
+    <div id="mobile-menu-drawer" class="fixed inset-y-0 left-0 z-[99999] w-[88%] max-w-sm h-screen h-[100dvh] transform overflow-y-auto bg-gradient-to-b from-[#f8fafc] via-[#f0f6ff] to-[#eaf2ff] transition-transform duration-300 ease-in-out lg:hidden -translate-x-full shadow-2xl flex flex-col justify-between" aria-hidden="true">
+        <div class="shrink-0">
+            <div class="flex h-[68px] items-center justify-between border-b-2 border-solid border-[#b9cee8]/80 bg-white/95 px-5 backdrop-blur">
+                <div class="min-w-0">
+                    <?php if (has_custom_logo()): ?>
+                        <div class="[&_img]:h-10 [&_img]:w-auto [&_img]:max-w-[200px] [&_img]:object-contain">
+                            <?php the_custom_logo(); ?>
+                        </div>
+                    <?php else: ?>
+                        <a href="<?php echo esc_url(home_url('/')); ?>" class="text-base font-extrabold text-[#00125E] no-underline">
+                            <?php bloginfo('name'); ?>
+                        </a>
+                    <?php endif; ?>
+                </div>
+                <button type="button" id="mobile-menu-close" aria-label="Close menu" class="rounded-xl p-2 text-[#00125E] bg-[#EAF2FF] border border-solid border-[#b9cee8] hover:bg-[#E1EDFF] transition-colors shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <nav class="flex flex-col border-b-2 border-solid border-[#b9cee8]/70 py-3 px-4 mobile-nav" aria-label="Mobile navigation">
+                <?php
+                $mobile_walker = class_exists('Armo_Mobile_Nav_Walker') ? new Armo_Mobile_Nav_Walker() : '';
+                wp_nav_menu(array(
+                    'theme_location' => 'mobile',
+                    'container'      => false,
+                    'menu_class'     => 'flex flex-col divide-y divide-solid divide-[#b9cee8]/60 m-0 p-0 list-none',
+                    'depth'          => 2,
+                    'walker'         => $mobile_walker,
+                    'fallback_cb'    => function () use ($mobile_walker) {
+                        wp_nav_menu(array(
+                            'theme_location' => 'primary',
+                            'container'      => false,
+                            'menu_class'     => 'flex flex-col divide-y divide-solid divide-[#b9cee8]/60 m-0 p-0 list-none',
+                            'depth'          => 2,
+                            'fallback_cb'    => false,
+                            'walker'         => $mobile_walker,
+                        ));
+                    },
+                ));
+                ?>
+            </nav>
+        </div>
+    </div>
 
 
     <div id="page" class="min-h-screen flex flex-col min-w-0 overflow-hidden">

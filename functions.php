@@ -137,6 +137,7 @@ if (get_option('template') !== get_option('stylesheet')) {
  * File: inc/theme-setup.php
  */
 require_once ARMO_THEME_DIR . '/inc/theme-setup.php';
+require_once ARMO_THEME_DIR . '/inc/nav-walkers.php';
 
 /*
  * ── Load Asset Enqueuing ──
