@@ -47,6 +47,13 @@ acf_add_options_sub_page(array(
 ));
 
 acf_add_options_sub_page(array(
+    'page_title'  => 'Header Menu Dropdown',
+    'menu_title'  => 'Menu Dropdown',
+    'parent_slug' => 'theme-settings',
+    'menu_slug'   => 'theme-settings-menu-dropdown',
+));
+
+acf_add_options_sub_page(array(
     'page_title'  => 'Footer Settings',
     'menu_title'  => 'Footer',
     'parent_slug' => 'theme-settings',
@@ -644,6 +651,65 @@ if ( function_exists( 'acf_add_local_field_group' ) ) :
                     'param'    => 'options_page',
                     'operator' => '==',
                     'value'    => 'theme-settings-blog',
+                ),
+            ),
+        ),
+        'style'    => 'default',
+        'position' => 'normal',
+    ) );
+
+    // ─── 5. Header Menu Dropdown Settings ──────────────────────────
+    acf_add_local_field_group( array(
+        'key'    => 'group_theme_menu_dropdown',
+        'title'  => 'Header Shop Menu Dropdown Settings',
+        'fields' => array(
+            array(
+                'key'          => 'field_theme_menu_dropdown_heading',
+                'label'        => 'Dropdown Top Heading',
+                'name'         => 'menu_dropdown_heading',
+                'type'         => 'text',
+                'instructions' => 'Header label shown at the top-left of the desktop Shop dropdown. Leave blank to hide.',
+                'placeholder'  => 'Our Armodafinil Range',
+            ),
+            array(
+                'key'          => 'field_theme_menu_dropdown_badge',
+                'label'        => 'Dropdown Top Right Badge',
+                'name'         => 'menu_dropdown_badge',
+                'type'         => 'text',
+                'instructions' => 'Short trust badge shown at the top-right of the desktop Shop dropdown. Leave blank to hide.',
+                'placeholder'  => 'Tracked AU Delivery',
+            ),
+            array(
+                'key'          => 'field_theme_menu_dropdown_note',
+                'label'        => 'Dropdown Footer Note',
+                'name'         => 'menu_dropdown_note',
+                'type'         => 'text',
+                'instructions' => 'Short trust line at the bottom-left of the desktop Shop dropdown. Leave blank to hide.',
+                'placeholder'  => 'Genuine brands with discreet AU shipping',
+            ),
+            array(
+                'key'          => 'field_theme_menu_dropdown_button_text',
+                'label'        => 'Dropdown Footer Button Label',
+                'name'         => 'menu_dropdown_button_text',
+                'type'         => 'text',
+                'instructions' => 'Button text at the bottom-right of the desktop Shop dropdown. Leave blank to hide.',
+                'placeholder'  => 'View All Products',
+            ),
+            array(
+                'key'          => 'field_theme_menu_dropdown_button_url',
+                'label'        => 'Dropdown Footer Button URL',
+                'name'         => 'menu_dropdown_button_url',
+                'type'         => 'text',
+                'instructions' => 'Destination URL for the dropdown footer button (e.g., /shop/). Leave blank to hide.',
+                'placeholder'  => '/shop/',
+            ),
+        ),
+        'location' => array(
+            array(
+                array(
+                    'param'    => 'options_page',
+                    'operator' => '==',
+                    'value'    => 'theme-settings-menu-dropdown',
                 ),
             ),
         ),

@@ -45,49 +45,41 @@
 
 @layer components {
 
-    #desktop-nav > ul > li > a {
-        @apply block px-4 py-2 text-lg font-semibold text-primary;
-        @apply hover:text-red-600 transition-colors duration-150;
+    /* Waklert-style Desktop & Mobile Drawer Navigation */
+    .mobile-nav .sub-menu {
+        display: none;
+        flex-direction: column;
     }
-    #desktop-nav > ul > li.current-menu-item > a,
-    #desktop-nav > ul > li.current_page_item > a {
-        @apply text-red-600;
+    .mobile-nav .sub-menu.is-open {
+        display: flex;
+        animation: armoMobileSubmenuFade 0.2s ease-out;
     }
-    #desktop-nav > ul > li {
-        @apply relative;
+    @keyframes armoMobileSubmenuFade {
+        from {
+            opacity: 0;
+            transform: translateY(-4px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
     }
-    #desktop-nav > ul > li > ul {
-        @apply absolute top-full left-0 mt-1 py-2 bg-white rounded-lg shadow-lg border border-gray-100 min-w-48 opacity-0 invisible;
-        @apply transition-all duration-200;
+    .mobile-submenu-toggle {
+        touch-action: manipulation;
+        cursor: pointer;
     }
-    #desktop-nav > ul > li:hover > ul {
-        @apply opacity-100 visible;
+    .mobile-submenu-toggle svg {
+        transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    #desktop-nav > ul > li > ul > li > a {
-        @apply block px-4 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-50;
+    .mobile-submenu-toggle.is-active svg {
+        transform: rotate(180deg);
     }
-
-    /* Mobile nav */
-    #mobile-menu ul > li {
-        @apply border-b border-gray-300/60;
-    }
-    #mobile-menu ul > li:last-child {
-        @apply border-b-0;
-    }
-    #mobile-menu ul > li > a {
-        @apply block px-4 py-2 text-lg font-bold text-primary text-right;
-        @apply hover:text-red-600 hover:bg-gray-50 transition-colors duration-150;
-    }
-    #mobile-menu ul > li.current-menu-item > a,
-    #mobile-menu ul > li.current_page_item > a {
-        @apply text-red-600 font-bold;
-    }
-    #mobile-menu ul > li > ul {
-        @apply pr-4;
-    }
-    #mobile-menu ul > li > ul > li > a {
-        @apply block px-4 py-1 text-sm text-primary/70 text-right;
-        @apply hover:text-red-600 hover:bg-gray-50 transition-colors duration-150;
+    @media (prefers-reduced-motion: reduce) {
+        .mobile-nav .sub-menu.is-open,
+        .mobile-submenu-toggle svg {
+            animation: none;
+            transition: none;
+        }
     }
 
     /* Hero content */
