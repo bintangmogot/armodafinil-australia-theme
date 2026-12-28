@@ -1979,48 +1979,16 @@ input[type="number"] {
 
 /* ========================================================== */
 /* CAROUSEL ARROW HOVER — scales only the SVG icon            */
+/* (never overwrites Tailwind -translate-y-1/2 on the button) */
 /* ========================================================== */
 .carousel-arrow:hover svg {
-    transform: scale(1.35);
+    transform: scale(1.18);
 }
 
 /* ========================================================== */
 /* GLOBAL BUTTON HOVER SCALE EFFECT                           */
 /* ========================================================== */
-button, 
-input[type="submit"],
-input[type="button"],
-.button,
-.btn,
-.hero-content a,
-.module-side-image-content a,
-.module-benefit-content a,
-.module-cta-content a,
-.single_add_to_cart_button,
-.checkout-button,
-.place-order button {
-    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease !important;
-}
-
-button:hover:not(:disabled),
-input[type="submit"]:hover:not(:disabled),
-input[type="button"]:hover:not(:disabled),
-.button:hover:not(:disabled),
-.btn:hover:not(:disabled),
-.hero-content a:hover,
-.module-side-image-content a:hover,
-.module-benefit-content a:hover,
-.module-cta-content a:hover,
-.single_add_to_cart_button:hover,
-.checkout-button:hover,
-.place-order button:hover {
-    transform: scale(1.03) !important;
-}
-
-/* ========================================================== */
-/* GLOBAL BUTTON HOVER SCALE EFFECT                           */
-/* ========================================================== */
-button, 
+button:not(.carousel-arrow),
 input[type="submit"],
 input[type="button"],
 .button,
@@ -2039,7 +2007,7 @@ a[class*="bg-accent"] {
     transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease !important;
 }
 
-button:hover:not(:disabled),
+button:hover:not(:disabled):not(.carousel-arrow),
 input[type="submit"]:hover:not(:disabled),
 input[type="button"]:hover:not(:disabled),
 .button:hover:not(:disabled),
