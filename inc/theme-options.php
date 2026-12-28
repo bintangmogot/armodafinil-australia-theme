@@ -67,6 +67,13 @@ acf_add_options_sub_page(array(
     'menu_slug'   => 'theme-settings-blog',
 ));
 
+acf_add_options_sub_page(array(
+    'page_title'  => 'Product Reviews Settings',
+    'menu_title'  => 'Product Reviews',
+    'parent_slug' => 'theme-settings',
+    'menu_slug'   => 'theme-settings-product-reviews',
+));
+
 
 /**
  * Register ACF Field Groups
@@ -710,6 +717,49 @@ if ( function_exists( 'acf_add_local_field_group' ) ) :
                     'param'    => 'options_page',
                     'operator' => '==',
                     'value'    => 'theme-settings-menu-dropdown',
+                ),
+            ),
+        ),
+        'style'    => 'default',
+        'position' => 'normal',
+    ) );
+
+    // ─── 6. Product Reviews Summary Settings ───────────────────────
+    acf_add_local_field_group( array(
+        'key'    => 'group_theme_product_reviews',
+        'title'  => 'Product Page Reviews Summary Settings',
+        'fields' => array(
+            array(
+                'key'          => 'field_theme_product_reviews_heading',
+                'label'        => 'Reviews Section Heading',
+                'name'         => 'product_reviews_heading',
+                'type'         => 'text',
+                'instructions' => 'Main heading above the product reviews section. Leave blank to hide.',
+                'placeholder'  => 'Customer Reviews',
+            ),
+            array(
+                'key'          => 'field_theme_product_reviews_prompt',
+                'label'        => 'Summary Card Prompt Text',
+                'name'         => 'product_reviews_prompt',
+                'type'         => 'text',
+                'instructions' => 'Short text shown above the "Write a review" button inside the rating summary card. Leave blank to hide.',
+                'placeholder'  => 'Bought this product? Share your experience with other customers.',
+            ),
+            array(
+                'key'          => 'field_theme_product_reviews_button_text',
+                'label'        => 'Write a Review Button Label',
+                'name'         => 'product_reviews_button_text',
+                'type'         => 'text',
+                'instructions' => 'Label for the button that opens the review form modal. Leave blank to hide the button.',
+                'placeholder'  => 'Write a review',
+            ),
+        ),
+        'location' => array(
+            array(
+                array(
+                    'param'    => 'options_page',
+                    'operator' => '==',
+                    'value'    => 'theme-settings-product-reviews',
                 ),
             ),
         ),
