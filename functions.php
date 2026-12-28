@@ -1483,6 +1483,99 @@ if (function_exists('acf_add_local_field_group')):
 endif;
 
 /**
+ * One-time seed for Product Reviews Summary Theme Settings so editors can customize
+ * or intentionally clear any field (blank = hidden).
+ */
+add_action('init', function () {
+    if (get_option('armo_product_reviews_options_seeded_v1')) {
+        return;
+    }
+    if (!function_exists('update_field')) {
+        return;
+    }
+    $defaults = array(
+        'product_reviews_heading'     => 'Customer Reviews',
+        'product_reviews_prompt'      => 'Bought this product? Share your experience with other customers.',
+        'product_reviews_button_text' => 'Write a review',
+    );
+    foreach ($defaults as $field_name => $default_value) {
+        if (null === get_option('options_' . $field_name, null)) {
+            update_field($field_name, $default_value, 'option');
+        }
+    }
+    update_option('armo_product_reviews_options_seeded_v1', 1, true);
+}, 30);
+
+/**
+ * Render a single product review card (shared by initial render and AJAX Load More).
+ */
+function armo_render_product_review_card($review_id)
+{
+    $review_id = absint($review_id);
+    if (!$review_id) {
+        return '';
+    }
+    $rating  = function_exists('get_field') ? intval(get_field('rating', $review_id)) : intval(get_post_meta($review_id, 'rating', true));
+    $rating  = max(1, min(5, $rating ?: 5));
+    $name    = function_exists('get_field') ? trim((string) get_field('name', $review_id)) : trim((string) get_post_meta($review_id, 'name', true));
+    if ('' === $name) {
+        $name = get_the_title($review_id);
+    }
+    $title   = get_the_title($review_id);
+    $content = get_post_field('post_content', $review_id);
+    $date    = get_the_date('j M Y', $review_id);
+    $initial = function_exists('mb_substr') ? mb_strtoupper(mb_substr($name, 0, 1)) : strtoupper(substr($name, 0, 1));
+
+    ob_start();
+    ?>
+    <article class="bg-white rounded-2xl border border-[#d6e4f7] p-5 md:p-6 shadow-sm">
+        <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-[#EAF2FF] border border-[#b9cee8] text-[#00125E] font-extrabold text-sm flex items-center justify-center shrink-0" aria-hidden="true">
+                    <?php echo esc_html($initial ?: 'A'); ?>
+                </div>
+                <div class="min-w-0">
+                    <div class="font-bold text-[#00125E] text-sm md:text-base leading-tight truncate">
+                        <?php echo esc_html($name); ?>
+                    </div>
+                    <div class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 mt-0.5">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span>Verified customer</span>
+                    </div>
+                </div>
+            </div>
+            <?php if ($date): ?>
+                <time class="text-xs text-slate-400 font-medium whitespace-nowrap shrink-0" datetime="<?php echo esc_attr(get_the_date('c', $review_id)); ?>">
+                    <?php echo esc_html($date); ?>
+                </time>
+            <?php endif; ?>
+        </div>
+
+        <div class="flex items-center gap-0.5 mb-2.5" aria-label="<?php echo esc_attr($rating . ' out of 5 stars'); ?>">
+            <?php for ($s = 1; $s <= 5; $s++): ?>
+                <svg class="w-4 h-4 <?php echo $s <= $rating ? 'text-amber-400' : 'text-slate-200'; ?>" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                </svg>
+            <?php endfor; ?>
+        </div>
+
+        <?php if ($title && $title !== $name): ?>
+            <h3 class="text-base md:text-lg font-extrabold text-[#00125E] mb-1.5 leading-snug">
+                <?php echo esc_html($title); ?>
+            </h3>
+        <?php endif; ?>
+
+        <div class="text-slate-600 text-sm md:text-[15px] leading-relaxed [&_p]:mb-2 [&_p:last-child]:mb-0">
+            <?php echo wp_kses_post(wpautop($content)); ?>
+        </div>
+    </article>
+    <?php
+    return ob_get_clean();
+}
+
+/**
  * AJAX handler: Load paginated product-specific reviews.
  *
  * Called by the "Load More" button on individual product review sections.
@@ -1515,51 +1608,10 @@ function armo_load_product_reviews()
 
     $html = '';
     if ($reviews->have_posts()) {
-        ob_start();
         while ($reviews->have_posts()) {
             $reviews->the_post();
-            $rating = get_field('rating') ? get_field('rating') : 5;
-            $name = get_field('name') ? get_field('name') : get_the_title();
-            $content = get_the_content();
-            ?>
-            <div
-                class="bg-gradient-review rounded-2xl p-4 md:p-8 shadow-md text-white shrink-0 snap-start w-[85%] md:w-[95%] lg:w-full max-w-full">
-                <div class="grid grid-cols-1 md:grid-cols-[200px_auto_1fr] gap-4 md:gap-8 items-center">
-                    <!-- Left side: Name, Verified, Stars -->
-                    <div class="flex flex-col items-center md:items-start text-center md:text-left">
-                        <h3 class="text-lg md:text-xl font-bold text-white mb-1"><?php echo esc_html($name); ?></h3>
-                        <div class="flex items-center gap-1 text-xs text-accent font-bold mb-3">
-                            <span>Verified</span>
-                            <svg class="w-4 h-4 text-accent fill-current" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd"
-                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                        </div>
-                        <div class="text-xl leading-none tracking-[4px] text-accent">
-                            <?php
-                            $r = intval($rating);
-                            echo str_repeat('★', $r);
-                            if (5 - $r > 0) {
-                                echo '<span class="text-white/25">' . str_repeat('★', 5 - $r) . '</span>';
-                            }
-                            ?>
-                        </div>
-                    </div>
-
-                    <!-- Divider (desktop only) -->
-                    <div class="hidden md:block w-px h-full bg-white/20 mx-auto"></div>
-
-                    <!-- Right side: Content -->
-                    <div class="text-white/90 text-sm md:text-base leading-relaxed text-center md:text-left">
-                        <h4 class="text-xl font-extrabold text-white mb-2"><?php echo esc_html(get_the_title()); ?></h4>
-                        <?php echo wp_kses_post(wpautop($content)); ?>
-                    </div>
-                </div>
-            </div>
-            <?php
+            $html .= armo_render_product_review_card(get_the_ID());
         }
-        $html = ob_get_clean();
         wp_reset_postdata();
     }
 
