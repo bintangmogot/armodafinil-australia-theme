@@ -189,7 +189,7 @@
     <?php endif; ?>
 
     <!-- Sticky Header (Waklert-style navbar & mega-dropdown in Armodafinil Australia brand palette) -->
-    <header id="site-header" class="sticky top-0 z-50 w-full border-b-2 border-solid border-[#b9cee8]/80 bg-white/95 backdrop-blur-md shadow-sm transition-all">
+    <header id="site-header" class="sticky top-0 z-[9990] w-full border-b-2 border-solid border-[#b9cee8]/80 bg-white/95 backdrop-blur-md shadow-sm transition-all">
         <div class="w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-[72px] relative flex h-[68px] sm:h-[74px] items-center justify-between gap-3">
 
             <!-- Left: Mobile Menu Toggle + Logo -->

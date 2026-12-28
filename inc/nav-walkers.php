@@ -228,7 +228,7 @@ add_filter( 'wp_nav_menu_objects', function ( $items ) {
 class Armo_Desktop_Nav_Walker extends Walker_Nav_Menu {
 	public function start_lvl( &$output, $depth = 0, $args = null ) {
 		if ( 0 === $depth ) {
-			$output .= '<div class="armo-submenu-dropdown absolute top-full left-[-80px] pt-2.5 w-[625px] max-w-[92vw] opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible translate-y-2 group-hover:translate-y-0 group-focus-within:translate-y-0 transition-all duration-200 z-50 pointer-events-none group-hover:pointer-events-auto group-focus-within:pointer-events-auto filter drop-shadow-2xl">';
+			$output .= '<div class="armo-submenu-dropdown absolute top-full left-[-80px] pt-2.5 w-[625px] max-w-[92vw] opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible translate-y-2 group-hover:translate-y-0 group-focus-within:translate-y-0 transition-all duration-200 z-[9995] pointer-events-none group-hover:pointer-events-auto group-focus-within:pointer-events-auto filter drop-shadow-2xl">';
 			$output .= '<div class="rounded-2xl border-2 border-solid border-[#b9cee8] bg-white overflow-hidden shadow-2xl">';
 
 			$heading = armo_menu_option_text( 'menu_dropdown_heading' );

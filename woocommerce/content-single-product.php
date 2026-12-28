@@ -137,13 +137,18 @@ function armo_custom_order_help_box()
     $extra_tabs = get_field('extra_tabs', $product_id); // ACF Repeater: tab_title (Text), tab_content (WYSIWYG)
     
     // Show tabs if at least Description or extra tabs exist
-    if ($description || $extra_tabs):
+    $has_description = '' !== trim(wp_strip_all_tags((string) $description));
+    $extra_tab_count = is_array($extra_tabs) ? count($extra_tabs) : 0;
+    $total_tab_count = ($has_description ? 1 : 0) + $extra_tab_count;
+
+    if ($total_tab_count > 0):
         ?>
         <div class="armo-product-tabs mt-0 lg:mt-8 mb-16">
-            <!-- Tab Navigation -->
+            <?php if ($total_tab_count > 1): ?>
+            <!-- Tab Navigation (only shown when 2+ tabs exist) -->
             <div class="armo-tabs-nav-wrapper">
                 <nav class="armo-tabs-nav" aria-label="Product Tabs" id="product-tabs-nav">
-                    <?php if ($description): ?>
+                    <?php if ($has_description): ?>
                         <button class="armo-tab-btn" data-target="tab-description" type="button">
                             Description
                         </button>
@@ -157,17 +162,18 @@ function armo_custom_order_help_box()
                     <?php endif; ?>
                 </nav>
             </div>
+            <?php endif; ?>
 
             <!-- Tab Content Panels -->
             <div class="armo-tabs-content" id="product-tabs-content">
-                <?php if ($description): ?>
-                    <div class="armo-tab-pane prose max-w-none text-primary-dark" id="tab-description">
+                <?php if ($has_description): ?>
+                    <div class="armo-tab-pane<?php echo 1 === $total_tab_count ? ' active' : ''; ?> prose max-w-none text-primary-dark" id="tab-description">
                         <?php echo apply_filters('the_content', $description); ?>
                     </div>
                 <?php endif; ?>
                 <?php if ($extra_tabs): ?>
                     <?php foreach ($extra_tabs as $index => $tab): ?>
-                        <div class="armo-tab-pane prose max-w-none text-primary-dark" id="tab-extra-<?php echo $index; ?>">
+                        <div class="armo-tab-pane<?php echo (1 === $total_tab_count && 0 === $index) ? ' active' : ''; ?> prose max-w-none text-primary-dark" id="tab-extra-<?php echo $index; ?>">
                             <?php echo wp_kses_post($tab['tab_content']); ?>
                         </div>
                     <?php endforeach; ?>
