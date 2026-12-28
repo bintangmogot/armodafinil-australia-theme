@@ -643,6 +643,9 @@
 .armo-tabs-content {
     padding: 40px 0;
 }
+.armo-tabs-content.armo-tabs-content--single {
+    padding: 0 0 16px;
+}
 
 /* Tab Panes — hidden by default, visible when active */
 .armo-tab-pane {
