@@ -97,7 +97,7 @@ function armo_custom_order_help_box()
 <div id="product-<?php the_ID(); ?>" <?php wc_product_class('custom-product-layout flex flex-col max-w-7xl mx-auto w-full', $product); ?>>
 
     <!-- Top Grid Layout -->
-    <div class="grid grid-cols-1 lg:grid-cols-[40%_60%] gap-4 lg:gap-8 mb-0 lg:mb-8 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-[40%_60%] gap-4 lg:gap-8 mb-4 lg:mb-6 items-start">
 
         <!-- Left Column: Images & Features -->
         <div class="product-gallery-column hidden lg:flex flex-col w-full gap-y-4">
@@ -143,7 +143,7 @@ function armo_custom_order_help_box()
 
     if ($total_tab_count > 0):
         ?>
-        <div class="armo-product-tabs mt-0 lg:mt-8 mb-16">
+        <div class="armo-product-tabs <?php echo 1 === $total_tab_count ? 'mt-0 mb-8' : 'mt-2 lg:mt-4 mb-12'; ?>">
             <?php if ($total_tab_count > 1): ?>
             <!-- Tab Navigation (only shown when 2+ tabs exist) -->
             <div class="armo-tabs-nav-wrapper">
@@ -165,7 +165,7 @@ function armo_custom_order_help_box()
             <?php endif; ?>
 
             <!-- Tab Content Panels -->
-            <div class="armo-tabs-content" id="product-tabs-content">
+            <div class="armo-tabs-content<?php echo 1 === $total_tab_count ? ' armo-tabs-content--single' : ''; ?>" id="product-tabs-content">
                 <?php if ($has_description): ?>
                     <div class="armo-tab-pane<?php echo 1 === $total_tab_count ? ' active' : ''; ?> prose max-w-none text-primary-dark" id="tab-description">
                         <?php echo apply_filters('the_content', $description); ?>
