@@ -40,10 +40,10 @@ if (!empty($selected_reviews) && is_array($selected_reviews)) {
 
 $carousel_id = 'reviews-carousel-grid-' . uniqid();
 ?>
-<section class="py-12 lg:py-16 bg-white relative overflow-hidden">
+<section class="py-8 lg:py-12 bg-white relative overflow-hidden">
     <div class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 relative">
         <?php if ($heading): ?>
-            <h2 class="text-3xl lg:text-4xl font-extrabold text-center mb-8 text-[#173062]">
+            <h2 class="text-3xl lg:text-4xl font-extrabold text-center mb-6 lg:mb-8 text-[#173062]">
                 <?php echo esc_html($heading); ?>
             </h2>
         <?php endif; ?>

@@ -2053,17 +2053,40 @@ a[class*="bg-accent"]:hover {
     @apply mb-0;
 }
 
+.split-prose-card.prose ul,
 .split-prose-card ul {
     @apply my-5 space-y-3 bg-[#F8FAFD] rounded-xl p-4 sm:p-5 border border-primary/10;
+    padding-left: 1rem !important;
 }
 
+@media (min-width: 640px) {
+    .split-prose-card.prose ul,
+    .split-prose-card ul {
+        padding-left: 1.25rem !important;
+    }
+}
+
+.split-prose-card.prose ul > li,
 .split-prose-card ul li {
-    @apply mb-0 text-[15px] lg:text-base text-gray-700 leading-relaxed;
-    padding-left: 1.85rem;
+    @apply text-[15px] lg:text-base text-gray-700 leading-relaxed;
+    padding-left: 2.15rem !important;
+    margin-bottom: 0 !important;
 }
 
+.split-prose-card.prose ul > li::before,
 .split-prose-card ul li::before {
-    top: 0.3rem;
+    top: 0.2rem !important;
+}
+
+/* Collapse doubled vertical padding between consecutive white sections */
+main section.bg-white + section.bg-white {
+    padding-top: 0.75rem;
+}
+
+@media (min-width: 1024px) {
+    main section.bg-white + section.bg-white {
+        padding-top: 1.25rem;
+    }
 }
 
 .split-prose-card ul li p {

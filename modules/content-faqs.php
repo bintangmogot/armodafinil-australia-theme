@@ -7,10 +7,10 @@
 $faq_title = get_sub_field('faq_title');
 $faq_id = 'faq-' . uniqid();
 ?>
-<section class="py-14 lg:py-16 px-6 lg:px-12 bg-white">
+<section class="py-8 lg:py-12 px-6 lg:px-12 bg-white">
     <div class="max-w-4xl mx-auto">
         <?php if ($faq_title) : ?>
-            <h2 class="text-2xl lg:text-3xl font-bold text-center text-primary mb-10"><?php echo esc_html($faq_title); ?></h2>
+            <h2 class="text-2xl lg:text-3xl font-bold text-center text-primary mb-6 lg:mb-8"><?php echo esc_html($faq_title); ?></h2>
         <?php endif; ?>
 
         <?php if (have_rows('faqs')) : ?>
