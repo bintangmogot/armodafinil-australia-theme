@@ -8,10 +8,10 @@
 $heading = get_sub_field('heading');
 $intro = get_sub_field('intro');
 ?>
-<section class="py-16 px-6 lg:px-12 bg-white">
+<section class="py-10 lg:py-14 px-6 lg:px-12 bg-white">
     <div class="max-w-7xl mx-auto">
         <!-- Section Header -->
-        <div class="w-full mb-12">
+        <div class="w-full mb-8 lg:mb-10">
             <?php if ($heading): ?>
                 <h2 class="text-3xl lg:text-4xl font-bold text-primary mb-4 leading-tight">
                     <?php echo esc_html($heading); ?>
